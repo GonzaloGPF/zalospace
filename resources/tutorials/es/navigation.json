@@ -32,6 +32,10 @@
                 {
                     "page": "api_filters",
                     "label": "API con filtros"
+                },
+                {
+                    "page": "stripe_payments",
+                    "label": "Pagos con Stripe"
                 }
             ]
         }

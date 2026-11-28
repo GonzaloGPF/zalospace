@@ -40,6 +40,10 @@
                 {
                     "page": "new_version_notice",
                     "label": "Aviso de versión nueva"
+                },
+                {
+                    "page": "gsap_logo",
+                    "label": "Logo animado con GSAP"
                 }
             ]
         }

@@ -36,6 +36,10 @@
                 {
                     "page": "stripe_payments",
                     "label": "Pagos con Stripe"
+                },
+                {
+                    "page": "new_version_notice",
+                    "label": "Aviso de versión nueva"
                 }
             ]
         }

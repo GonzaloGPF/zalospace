@@ -44,6 +44,10 @@
                 {
                     "page": "gsap_logo",
                     "label": "Logo animado con GSAP"
+                },
+                {
+                    "page": "github_actions_deploy",
+                    "label": "Deploy con GitHub Actions"
                 }
             ]
         }

@@ -48,6 +48,14 @@
                 {
                     "page": "github_actions_deploy",
                     "label": "Deploy con GitHub Actions"
+                },
+                {
+                    "page": "minecraft_panel",
+                    "label": "Panel de Minecraft (1): el estado"
+                },
+                {
+                    "page": "minecraft_backups",
+                    "label": "Panel de Minecraft (2): copias y actualizaciones"
                 }
             ]
         }

@@ -39,14 +39,46 @@ El patrón sirve para cualquier programa que solo hable por la terminal, no solo
 
 ## Requisitos {#requirements}
 
-- Un VPS con Linux (Ubuntu o Debian) y systemd, con acceso de administrador para crear el servicio.
-- PHP 8.4 en el servidor, para el panel. El panel y el servidor de Minecraft van en la misma máquina, con el mismo usuario.
-- Para desarrollar: Docker. El panel usa [Laravel Sail](https://laravel.com/docs/sail) y funciona sin ningún servidor de Minecraft, como vas a ver en el [Paso 2](#interface).
+- Un servidor Linux con systemd y acceso de administrador (`sudo`). Los comandos son los de Ubuntu y Debian, la plataforma con la que Mojang publica el servidor; en otras distribuciones cambia el gestor de paquetes.
+- PHP 8.4, un servidor web (Nginx) y una base de datos en esa misma máquina, para el panel. El panel y el servidor de Minecraft van juntos y con el mismo usuario, como vas a ver en el [Paso 1](#machine).
+- Para desarrollar: Docker. El panel usa [Laravel Sail](https://laravel.com/docs/sail) y funciona sin ningún servidor de Minecraft, como vas a ver en el [Paso 3](#interface).
 - La plantilla [laravel-inertia-ssr-primevue](https://github.com/GonzaloGPF/laravel-inertia-ssr-primevue): Laravel 13, Inertia v3 con SSR, Vue 3 y PrimeVue, con usuarios, roles y tests ya montados. Sirve cualquier proyecto de Laravel con Inertia, pero los componentes del panel son los de la plantilla.
 
-## Paso 1: el servidor, como un servicio de systemd {#systemd}
+## Paso 1: preparar la máquina {#machine}
 
-Descarga el servidor de Bedrock para Linux de [minecraft.net](https://www.minecraft.net/download/server/bedrock) y descomprímelo en la carpeta de un usuario propio, `minecraft`:
+### Un usuario para el servidor {#user}
+
+El servidor de Minecraft no debe ejecutarse como `root`. Si alguien encuentra un fallo en él, tendría la máquina entera. Así que tiene su propio usuario, `minecraft`, y todo lo suyo vive en su carpeta:
+
+```bash
+sudo adduser --disabled-password --gecos "" minecraft
+```
+
+- **`--disabled-password`**: el usuario no tiene contraseña, así que nadie puede entrar con él por SSH ni con `su`. Para trabajar como `minecraft`, desde tu usuario: `sudo -iu minecraft`.
+- **`--gecos ""`**: evita que `adduser` pregunte el nombre completo, el teléfono...
+
+El panel también va a ejecutarse como `minecraft`. Es lo que le permite leer el log, escribir en la consola y tocar los mundos sin permisos especiales, como verás en [El panel en el servidor](#vps).
+
+> Si usas un panel de hosting como [CloudPanel](https://www.cloudpanel.io), crea primero el sitio del panel con el usuario `minecraft`: CloudPanel crea el usuario y su pool de PHP. Sáltate entonces este apartado y el de [El panel en el servidor](#vps).
+
+### Los paquetes {#packages}
+
+El servidor necesita `unzip` para descomprimirlo, `curl` para descargarlo y la librería de curl, que usa para conectarse a los servicios de Xbox:
+
+```bash
+sudo apt update
+sudo apt install -y unzip curl libcurl4
+```
+
+### Las carpetas, y el log con su dueño {#folders}
+
+Como `minecraft`, crea las carpetas del servidor, de las copias y del log:
+
+```bash
+sudo -iu minecraft
+mkdir -p ~/bedrock-server ~/backups ~/logs
+touch ~/logs/bedrock.log
+```
 
 ```
 /home/minecraft/
@@ -54,6 +86,38 @@ Descarga el servidor de Bedrock para Linux de [minecraft.net](https://www.minecr
 ├── backups/             Las copias del mundo (parte 2)
 └── logs/bedrock.log     Lo que dice el servidor
 ```
+
+Crear el log a mano no es un capricho. Es systemd quien lo abre, no el servidor, y si no existe puede crearlo **con dueño `root`**. El servidor seguiría escribiendo en él (systemd le pasa el fichero ya abierto), pero el panel, que es `minecraft`, podría no tener permiso para leerlo. Creándolo antes, su dueño es `minecraft` y no hay dudas.
+
+### Descargar el servidor {#download}
+
+La [página de descargas de Bedrock](https://www.minecraft.net/download/server/bedrock) tiene el enlace de la versión para Ubuntu. Cópialo y, todavía como `minecraft`:
+
+```bash
+cd ~/bedrock-server
+curl -A "Mozilla/5.0" -o bedrock-server.zip "https://www.minecraft.net/bedrockdedicatedserver/bin-linux/bedrock-server-1.26.52.3.zip"
+unzip -q bedrock-server.zip
+rm bedrock-server.zip
+exit
+```
+
+El `-A "Mozilla/5.0"` es necesario: minecraft.net rechaza las descargas que no parecen de un navegador. Al descomprimir, la carpeta tiene el ejecutable `bedrock_server`, sus librerías, `server.properties` (los ajustes del juego) y `allowlist.json` (quién puede entrar). Más adelante el panel hará esta descarga solo, en las [actualizaciones](/tutorials/es/minecraft_backups#upgrades).
+
+### Abrir el puerto {#port}
+
+Bedrock usa el puerto **19132 por UDP**, no por TCP como casi todo. Con el firewall de Ubuntu, `ufw`:
+
+```bash
+sudo ufw allow OpenSSH
+sudo ufw allow 19132/udp
+sudo ufw enable
+```
+
+Permite SSH **antes** de activar `ufw`, o te quedarás fuera de tu propia máquina. Si tu servidor tiene IPv6, abre también el `19133/udp` (es el `server-portv6` de `server.properties`).
+
+Muchos proveedores de VPS tienen además su propio firewall en su panel web. Si el juego no encuentra el servidor, es lo primero que hay que mirar: también ahí tiene que estar abierto el 19132 por UDP.
+
+## Paso 2: el servidor, como un servicio de systemd {#systemd}
 
 El servicio arranca el servidor, manda su salida al log y le da un FIFO como entrada:
 
@@ -119,9 +183,23 @@ Si todo ha ido bien, `tail -f /home/minecraft/logs/bedrock.log` muestra el arran
 [2026-12-01 14:47:25:341 INFO] Server started.
 ```
 
-Y `echo 'say Hola' > /run/bedrock.stdin`, como `minecraft`, manda un mensaje al chat del juego.
+### Comprobar los permisos {#check}
 
-## Paso 2: el servidor, detrás de una interfaz {#interface}
+Antes de seguir, comprueba como `minecraft` que tiene justo lo que el panel va a necesitar:
+
+```bash
+sudo -iu minecraft
+ls -l ~/logs/bedrock.log                 # Su dueño es minecraft
+echo 'say Hola' > /run/bedrock.stdin     # El mensaje aparece en el chat del juego
+sudo -n systemctl stop bedrock           # Para el servidor, sin pedir contraseña
+sudo -n systemctl start bedrock
+sudo -n systemctl restart bedrock        # Este falla: la regla solo permite start y stop
+exit
+```
+
+Si `echo` dice `Permission denied`, revisa `SocketUser` en `bedrock.socket`. Si `sudo -n` dice `a password is required`, revisa la regla de sudoers: la ruta de `systemctl` tiene que ser exactamente la de `which systemctl`.
+
+## Paso 3: el servidor, detrás de una interfaz {#interface}
 
 El panel habla con el servidor a través de una interfaz. Así podemos tener dos: la real, que lee el log y escribe en el FIFO, y una falsa, que da datos creíbles sin ningún servidor. La falsa sirve para desarrollar en tu máquina, para los tests y para una demo.
 
@@ -222,7 +300,7 @@ public function register(): void
 
 Con `fake` por defecto, quien clone el proyecto lo ve funcionar sin montar nada. En producción, `MINECRAFT_DRIVER=bedrock`.
 
-## Paso 3: leer el log, solo lo nuevo {#log}
+## Paso 4: leer el log, solo lo nuevo {#log}
 
 El log es la única forma de saber lo que pasa en el servidor. De él sacamos tres cosas:
 
@@ -319,7 +397,7 @@ Tres detalles que evitan errores difíciles de ver:
 
 Las horas del log son las de la máquina, sin zona horaria. `timeOf()` las lee en `minecraft.log_timezone` y las pasa a la del panel.
 
-## Paso 4: el servidor real {#bedrock}
+## Paso 5: el servidor real {#bedrock}
 
 Con el log resuelto, el servidor real es corto. Está encendido si systemd dice que el servicio corre **y** el log dice que ha arrancado:
 
@@ -389,7 +467,7 @@ private function systemctl(string $action): void
 
 La `-n` hace que `sudo` falle en lugar de pedir una contraseña que nadie va a escribir.
 
-## Paso 5: la página del servidor {#page}
+## Paso 6: la página del servidor {#page}
 
 La página es solo para los administradores. El estado es una [prop diferida](https://inertiajs.com/deferred-props): la página se muestra al momento, con esqueletos, y el estado llega en cuanto se ha leído el log.
 
@@ -497,7 +575,7 @@ public function store(ServerMessageRequest $request, MinecraftServerInterface $s
 
 El formulario es un `useForm` de Inertia con un `iText` de la plantilla, que se vacía al enviarse.
 
-## Paso 6: los tests {#tests}
+## Paso 7: los tests {#tests}
 
 Cada pieza tiene sus tests con [Pest](https://pestphp.com), y ninguno necesita un servidor de Minecraft.
 
@@ -555,13 +633,37 @@ cp .env.example .env
 
 Sigue el [README](https://github.com/GonzaloGPF/bedrock-panel#getting-started) para instalar las dependencias y arrancar Sail. Con `MINECRAFT_DRIVER=fake`, entra con `admin@mail.com` / `Secret123**` y abre **Servidor** en el menú: el servidor falso está encendido, con Steve y Alex jugando.
 
-En el VPS, con el servicio del [Paso 1](#systemd), basta con:
+## El panel en el servidor {#vps}
+
+En el servidor, el panel tiene que ejecutarse como `minecraft`. Su código va en la carpeta de ese usuario (por ejemplo, `/home/minecraft/panel`), y PHP-FPM lo ejecuta con un pool propio:
+
+```ini title="/etc/php/8.4/fpm/pool.d/minecraft.conf"
+[minecraft]
+user = minecraft
+group = minecraft
+
+listen = /run/php/php8.4-fpm-minecraft.sock
+listen.owner = www-data
+listen.group = www-data
+
+pm = ondemand
+pm.max_children = 5
+```
+
+- **`user` y `group`**: el código PHP del panel se ejecuta como `minecraft`. Puede leer el log, escribir en la consola y usar la regla de sudoers, y nada más de la máquina.
+- **`listen.owner`**: el socket del pool es de `www-data`, el usuario de Nginx, para que Nginx pueda pasarle las peticiones.
+
+En la configuración del sitio de Nginx, `fastcgi_pass unix:/run/php/php8.4-fpm-minecraft.sock;`. Después, `sudo systemctl reload php8.4-fpm nginx`.
+
+Por último, en el `.env` del panel:
 
 ```dotenv title=".env"
 MINECRAFT_DRIVER=bedrock
 MINECRAFT_SERVER_PATH=/home/minecraft/bedrock-server
 MINECRAFT_LOG_PATH=/home/minecraft/logs/bedrock.log
 ```
+
+Abre **Servidor** en el menú: el estado es el de tu servidor de verdad.
 
 ## Limitaciones {#limitations}
 
@@ -575,12 +677,13 @@ Todo el código está en [GonzaloGPF/bedrock-panel](https://github.com/GonzaloGP
 
 | Fichero | Apartado |
 | :- | :- |
-| `bedrock.service`, `bedrock.socket` y la regla de sudoers | [Paso 1](#systemd) |
-| `app/Interfaces/MinecraftServerInterface.php`, `app/Services/Minecraft/FakeServerService.php`, `config/minecraft.php` | [Paso 2](#interface) |
-| `app/Services/Minecraft/ServerLogService.php` | [Paso 3](#log) |
-| `app/Services/Minecraft/BedrockServerService.php` | [Paso 4](#bedrock) |
-| `app/Http/Controllers/ServerController.php`, `ServerMessageController.php`, `resources/js/Pages/Server/ServerPage.vue` y `resources/js/Components/Server/*` | [Paso 5](#page) |
-| `tests/Feature/Server/*` y `tests/Browser/ServerPageTest.php` | [Paso 6](#tests) |
+| El usuario, las carpetas y el puerto | [Paso 1](#machine) |
+| `bedrock.service`, `bedrock.socket` y la regla de sudoers | [Paso 2](#systemd) |
+| `app/Interfaces/MinecraftServerInterface.php`, `app/Services/Minecraft/FakeServerService.php`, `config/minecraft.php` | [Paso 3](#interface) |
+| `app/Services/Minecraft/ServerLogService.php` | [Paso 4](#log) |
+| `app/Services/Minecraft/BedrockServerService.php` | [Paso 5](#bedrock) |
+| `app/Http/Controllers/ServerController.php`, `ServerMessageController.php`, `resources/js/Pages/Server/ServerPage.vue` y `resources/js/Components/Server/*` | [Paso 6](#page) |
+| `tests/Feature/Server/*` y `tests/Browser/ServerPageTest.php` | [Paso 7](#tests) |
 
 ¡Y ya está!
 

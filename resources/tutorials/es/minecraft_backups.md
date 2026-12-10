@@ -41,8 +41,42 @@ Las actualizaciones tienen el problema contrario: hay que parar el servidor, per
 ## Requisitos {#requirements}
 
 - El panel de la [primera parte](/tutorials/es/minecraft_panel), con el servicio de systemd, la consola y la regla de sudoers.
-- Un [worker de la cola](https://laravel.com/docs/queues#running-the-queue-worker) (`php artisan queue:work`) y el [scheduler](https://laravel.com/docs/scheduling#running-the-scheduler) (`php artisan schedule:run`, cada minuto) en el servidor.
+- Un [worker de la cola](https://laravel.com/docs/queues#running-the-queue-worker) y el [scheduler](https://laravel.com/docs/scheduling#running-the-scheduler) en el servidor, los dos como el usuario `minecraft`, igual que el panel. Te explico cómo [justo debajo](#worker).
 - `tar` y `unzip` en el servidor.
+
+### El worker y el scheduler {#worker}
+
+Las copias y las actualizaciones tocan los ficheros del servidor y usan la regla de sudoers, así que el worker que las ejecuta tiene que ser `minecraft`. Un servicio de systemd lo mantiene siempre en marcha y lo vuelve a arrancar si se cae:
+
+```ini title="/etc/systemd/system/bedrock-panel-worker.service"
+[Unit]
+Description=Queue worker of the Minecraft panel
+After=network.target
+
+[Service]
+User=minecraft
+WorkingDirectory=/home/minecraft/panel
+ExecStart=/usr/bin/php artisan queue:work --sleep=3 --tries=1 --timeout=900
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now bedrock-panel-worker
+```
+
+Después de cada despliegue del panel, `php artisan queue:restart` hace que el worker termine lo que esté haciendo y vuelva a arrancar con el código nuevo.
+
+El scheduler es una línea en el cron de `minecraft` (`sudo crontab -u minecraft -e`):
+
+```text
+* * * * * cd /home/minecraft/panel && php artisan schedule:run >> /dev/null 2>&1
+```
+
+> Con CloudPanel, el cron se añade en la sección **Cron Jobs** del sitio, y el worker con un servicio como el de arriba (o con Supervisor).
 
 ## Paso 1: operaciones en la cola, una cada vez {#operations}
 

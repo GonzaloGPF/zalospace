@@ -9,6 +9,30 @@ function only(names) {
 
 export default computed(() => [
   {
+    title: 'RedstonePanel',
+    subtitle: Formatter.formatDiff('2026-11-08', new Date()),
+    image: '/images/projects/redstone_panel.png',
+    url: 'https://mine.zalospace.com/',
+    featured: true,
+    paragraphs: [
+      Translator.t('projects.redstone_panel_1'),
+      Translator.t('projects.redstone_panel_2'),
+      Translator.t('projects.redstone_panel_3'),
+    ],
+    technologies: only([
+      TechNames.PHP,
+      TechNames.LARAVEL,
+      TechNames.VUE,
+      TechNames.TAILWINDCSS,
+      TechNames.INERTIAJS,
+      TechNames.CHARTJS,
+      TechNames.VITE,
+      TechNames.PHPUNIT,
+      TechNames.GIT,
+      TechNames.CLAUDE,
+    ]),
+  },
+  {
     title: 'ZaloSpace v2',
     subtitle: Formatter.formatDiff('2023-06-01', new Date()),
     image: '/images/projects/zalospace_v2.png',

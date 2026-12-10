@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'redstone_panel_1' => 'A control panel for the private Minecraft Bedrock server I play on with my friends: it shows whether it is up and who is playing, backs up the worlds every day and updates them to the latest version with one click.',
+    'redstone_panel_2' => 'It is also my most polished portfolio project: a real (if small) app built with the same stack and standards I use at work, with <a href="https://inertiajs.com/" target="_blank" class="link">Inertia</a> SSR, Vue 3 + TypeScript and <a href="https://primevue.org" target="_blank" class="link">PrimeVue</a>, tests, static analysis and CI.',
+    'redstone_panel_3' => 'Two tutorials on this site (in Spanish) come out of this project: <a href="/tutorials/es/minecraft_panel" class="link">Panel de Minecraft (1): el estado</a> and <a href="/tutorials/es/minecraft_backups" class="link">Panel de Minecraft (2): copias y actualizaciones</a>, with its own smaller example repository.',
     'zalospace_1' => 'First version of my personal website. This website was one of my first projects and it is where I experimented with many technologies that caught my attention at that time.',
     'zalospace_2' => 'I built it with Laravel, using for the front Blade and <a href="https://polymer-library.polymer-project.org/3.0/docs/devguide/feature-overview" target="_blank " class="link">Polymer</a>. Later I decided to migrate all the front to Vue 2.',
     'zalospace_3' => 'In this project I also modeled a MySql Database to manage the Projects section.',

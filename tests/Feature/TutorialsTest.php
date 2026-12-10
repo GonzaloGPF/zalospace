@@ -18,6 +18,8 @@ class TutorialsTest extends TestCase
         return [
             'overview' => ['/tutorials/es/overview', 'Tutoriales de distintas cosas'],
             'laravel and aws' => ['/tutorials/es/laravel_aws', 'Despliegues con Laravel y AWS'],
+            'minecraft panel' => ['/tutorials/es/minecraft_panel', 'Paso 1: preparar la máquina'],
+            'minecraft backups' => ['/tutorials/es/minecraft_backups', 'Paso 2: copias sin parar el servidor'],
         ];
     }
 

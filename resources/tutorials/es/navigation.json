@@ -1,30 +1,13 @@
 {
     "$schema": "https://larecipe.saleem.dev/schemas/3.x/navigation.json",
+    "pages": [
+        "overview"
+    ],
     "groups": [
         {
-            "group": "Tutoriales",
+            "group": "Backend",
+            "icon": "server",
             "pages": [
-                "overview",
-                {
-                    "page": "laravel_aws",
-                    "label": "Laravel y AWS"
-                },
-                {
-                    "page": "share_images",
-                    "label": "Imágenes para compartir"
-                },
-                {
-                    "page": "spa_seo",
-                    "label": "SEO en una SPA"
-                },
-                {
-                    "page": "audio_waveform",
-                    "label": "Ondas de audio"
-                },
-                {
-                    "page": "atomic_deploys",
-                    "label": "Despliegues atómicos"
-                },
                 {
                     "page": "state_machine",
                     "label": "Máquina de estados"
@@ -38,17 +21,61 @@
                     "label": "Pagos con Stripe"
                 },
                 {
-                    "page": "new_version_notice",
-                    "label": "Aviso de versión nueva"
-                },
+                    "page": "share_images",
+                    "label": "Imágenes para compartir"
+                }
+            ]
+        },
+        {
+            "group": "Frontend",
+            "icon": "paintbrush",
+            "pages": [
                 {
                     "page": "gsap_logo",
                     "label": "Logo animado con GSAP"
+                }
+            ]
+        },
+        {
+            "group": "Fullstack",
+            "icon": "layers",
+            "pages": [
+                {
+                    "page": "spa_seo",
+                    "label": "SEO en una SPA"
+                },
+                {
+                    "page": "audio_waveform",
+                    "label": "Ondas de audio"
+                },
+                {
+                    "page": "new_version_notice",
+                    "label": "Aviso de versión nueva"
+                }
+            ]
+        },
+        {
+            "group": "Despliegue",
+            "icon": "rocket",
+            "pages": [
+                {
+                    "page": "laravel_aws",
+                    "label": "Laravel y AWS"
+                },
+                {
+                    "page": "atomic_deploys",
+                    "label": "Despliegues atómicos"
                 },
                 {
                     "page": "github_actions_deploy",
                     "label": "Deploy con GitHub Actions"
-                },
+                }
+            ]
+        },
+        {
+            "group": "Gaming",
+            "icon": "gamepad-2",
+            "pages": [
                 {
                     "page": "minecraft_panel",
                     "label": "Panel de Minecraft (1): el estado"

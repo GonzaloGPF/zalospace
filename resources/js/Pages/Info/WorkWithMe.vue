@@ -5,6 +5,7 @@ import Translator from '@/objects/Translator.js'
 import AppCard from '@/Components/core/AppCard.vue'
 import AppButton from '@/Components/core/AppButton.vue'
 import AppLink from '@/Components/core/AppLink.vue'
+import AppSocialLinks from '@/Components/core/AppSocialLinks.vue'
 import AppTimeLineItem from '@/Components/core/AppTimeLineItem.vue'
 import FaqItem from '@/Components/FaqItem.vue'
 import projects from '@/data/projects.js'
@@ -72,6 +73,10 @@ const faqs = computed(() => [
         :label="Translator.tl('my_cv')"
         icon="user"
       />
+    </div>
+
+    <div class="flex justify-center mt-4 text-gray-500 dark:text-gray-400">
+      <AppSocialLinks />
     </div>
 
     <AppCard

@@ -1,9 +1,7 @@
 {
     "$schema": "https://larecipe.saleem.dev/schemas/3.x/navigation.json",
-    "pages": [
-        "overview"
-    ],
     "groups": [
+        "overview",
         {
             "group": "Backend",
             "icon": "server",

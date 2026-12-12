@@ -38,6 +38,8 @@ export const TechNames = {
   STORYBOOK: 'Storybook',
   STORYBLOK: 'Storyblok',
   CLAUDE: 'Claude',
+  AI_AGENTS: 'AI Agents',
+  MCP: 'MCP',
 }
 
 const LEVELS = {
@@ -297,5 +299,17 @@ export default [
     url: 'https://claude.com/claude-code',
     image: '/images/technologies/claude.webp',
     level: LEVELS.EXPERT,
+  },
+  {
+    name: TechNames.AI_AGENTS,
+    url: '',
+    image: '/images/technologies/ai-agents.svg',
+    level: LEVELS.ADVANCED,
+  },
+  {
+    name: TechNames.MCP,
+    url: 'https://modelcontextprotocol.io/',
+    image: '/images/technologies/mcp.svg',
+    level: LEVELS.ADVANCED,
   },
 ]

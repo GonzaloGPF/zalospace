@@ -35,6 +35,7 @@ return [
     'consultor' => 'Consultoría Tecnológica',
     'team_lead' => 'Líder Técnico de Equipo',
     'technologies' => 'Tecnologías',
+    'ai_automation' => 'Automatización con IA',
     'view_more' => 'Ver Más',
     'view_less' => 'Ver Menos',
     'spanish' => 'Español',

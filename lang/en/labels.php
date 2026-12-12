@@ -35,6 +35,7 @@ return [
     'consultor' => 'Technology Consulting',
     'team_lead' => 'Team Technical Leader',
     'technologies' => 'Technologies',
+    'ai_automation' => 'AI Automation',
     'view_more' => 'View More',
     'view_less' => 'View Less',
     'spanish' => 'Spanish',

@@ -96,6 +96,20 @@ const age = computed(() => {
       <template #description>
         <p class="mb-5" v-text="Translator.t('help.technologies')" />
         <tech-list :technologies="technologies" :limit="null" />
+        <div
+          class="mt-8 rounded-lg bg-blue-50 dark:bg-blue-800/20 p-5 text-left"
+        >
+          <h2
+            class="brand-font text-lg font-semibold text-gray-900 dark:text-white"
+            v-text="Translator.tl('ai_automation')"
+          />
+          <p class="mt-2" v-text="Translator.t('help.ai_automation')" />
+          <ul class="list-disc list-inside mt-3 space-y-1">
+            <li v-text="Translator.t('help.ai_automation_1')" />
+            <li v-text="Translator.t('help.ai_automation_2')" />
+            <li v-text="Translator.t('help.ai_automation_3')" />
+          </ul>
+        </div>
       </template>
     </AppPanel>
 

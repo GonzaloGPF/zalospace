@@ -32,7 +32,7 @@ return [
     'faq_start_q' => 'How do we start working together?',
     'faq_start_a' => 'Reach out through the contact form and tell me about your project. We\'ll have a short first call, and if it\'s a good fit, we move into the usual planning process.',
     'contact_with_me' => 'Contact me by filling out this form. I will try to respond as soon as possible.',
-    'who_am_i_1' => 'My name is Gonzalo Pabón Flores, I am :age years old and I am currently living in Madrid.',
+    'who_am_i_1' => 'My name is Gonzalo Pabón Flores, I am :age years old and I am currently living in Seville.',
     'who_am_i_2' => 'Although I was born in Venezuela, I grew up in Seville. Father from Spain and mother from Peru.',
     'who_am_i_3' => 'I consider myself a very restless and creative person, for this reason, I always have a project in progress.',
     'hobbies_1' => 'Besides programming, in my spare time I also entertain myself with:',

@@ -32,7 +32,7 @@ return [
     'faq_start_q' => '¿Cómo empezamos a trabajar juntos?',
     'faq_start_a' => 'Escríbeme por el formulario de contacto contándome tu proyecto. Hacemos una primera llamada breve y, si encaja, seguimos con el proceso de planificación habitual.',
     'contact_with_me' => 'Contacta conmigo rellenando este formulario. Intentaré responder con la mayor brevedad posible.',
-    'who_am_i_1' => 'Mi nombre es Gonzalo Pabón Flores, tengo :age años y actualmente estoy viviendo en Madrid.',
+    'who_am_i_1' => 'Mi nombre es Gonzalo Pabón Flores, tengo :age años y actualmente estoy viviendo en Sevilla.',
     'who_am_i_2' => 'Aunque nací en Venezuela, me he criado en Sevilla. Padre de España y madre de Perú.',
     'who_am_i_3' => 'Me considero una persona muy inquieta y creativa, por esta razón, siempre tengo algún proyecto en marcha.',
     'hobbies_1' => 'Además de programar, en mis ratos libres también me entretengo con:',
